@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import prisma from './lib/prisma.js';
+import authRoutes from './routes/auth.js';
 
 const app = express();
 
@@ -12,8 +12,8 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'roomshare-api' });
 });
 
-app.listen(PORT, async () => {
-  const userCount = await prisma.user.count();
+app.use('/api/auth', authRoutes);
+
+app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
-  console.log(`Connected to database (${userCount} users)`);
 });

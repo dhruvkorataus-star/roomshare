@@ -11,6 +11,16 @@ export type AuthResponse = {
   user: AuthUser;
 };
 
+export type Photo = {
+  id: string;
+  url: string;
+};
+
+export type UploadedImage = {
+  url: string;
+  publicId: string;
+};
+
 export type Listing = {
   id: string;
   title: string;
@@ -21,6 +31,7 @@ export type Listing = {
   community: string | null;
   createdAt: string;
   user: { id: string; name: string };
+  photos: Photo[];
 };
 
 export type ListingFilters = {
@@ -74,7 +85,28 @@ export type NewListing = {
   suburb: string;
   roomType: string;
   community?: string;
+  photos: UploadedImage[];
 };
+
+export async function uploadImage(token: string, file: File): Promise<UploadedImage> {
+  const body = new FormData();
+  body.append('image', file);
+
+  // No Content-Type header here on purpose: the browser sets it, including the
+  // multipart boundary that the server needs to parse the file.
+  const res = await fetch(`${BASE_URL}/api/uploads`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.error ?? 'Could not upload that image.');
+  }
+
+  return data.image as UploadedImage;
+}
 
 export async function createListing(token: string, input: NewListing): Promise<Listing> {
   const res = await fetch(`${BASE_URL}/api/listings`, {

@@ -14,6 +14,7 @@ function postedAgo(iso: string) {
 export default function ListingDetail() {
   const { id } = useParams();
   const [listing, setListing] = useState<Listing | null>(null);
+  const [activePhoto, setActivePhoto] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -21,6 +22,7 @@ export default function ListingDetail() {
     if (!id) return;
     setLoading(true);
     setError('');
+    setActivePhoto(0);
     fetchListing(id)
       .then(setListing)
       .catch((err: Error) => setError(err.message))
@@ -54,10 +56,34 @@ export default function ListingDetail() {
         All rooms
       </Link>
 
-      <div className={styles.photo}>
-        <ImageIcon size={28} strokeWidth={1.4} />
-        <span>Photos coming soon</span>
-      </div>
+      {listing.photos.length > 0 ? (
+        <>
+          <div className={styles.gallery}>
+            <img src={listing.photos[activePhoto].url} alt={listing.title} />
+          </div>
+
+          {listing.photos.length > 1 && (
+            <div className={styles.thumbs}>
+              {listing.photos.map((photo, index) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  className={index === activePhoto ? styles.thumbActive : styles.thumb}
+                  onClick={() => setActivePhoto(index)}
+                  aria-label={`View photo ${index + 1}`}
+                >
+                  <img src={photo.url} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className={styles.photo}>
+          <ImageIcon size={28} strokeWidth={1.4} />
+          <span>No photos for this room yet</span>
+        </div>
+      )}
 
       <div className={styles.layout}>
         <div className={styles.main}>

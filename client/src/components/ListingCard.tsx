@@ -7,7 +7,11 @@ export default function ListingCard({ listing }: { listing: Listing }) {
   return (
     <Link to={`/listings/${listing.id}`} className={styles.card}>
       <div className={styles.photo}>
-        <ImageIcon size={20} strokeWidth={1.6} />
+        {listing.photos.length > 0 ? (
+          <img src={listing.photos[0].url} alt="" loading="lazy" />
+        ) : (
+          <ImageIcon size={20} strokeWidth={1.6} />
+        )}
       </div>
 
       <div className={styles.body}>

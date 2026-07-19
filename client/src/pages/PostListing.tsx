@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { createListing } from '../lib/api';
+import PhotoPicker from '../components/PhotoPicker';
+import { createListing, type UploadedImage } from '../lib/api';
 import styles from './PostListing.module.css';
 
 const BLANK = {
@@ -17,6 +18,7 @@ export default function PostListing() {
   const { token } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState(BLANK);
+  const [photos, setPhotos] = useState<UploadedImage[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -39,6 +41,7 @@ export default function PostListing() {
         suburb: form.suburb.trim(),
         roomType: form.roomType,
         community: form.community.trim() || undefined,
+        photos,
       });
       navigate(`/listings/${listing.id}`);
     } catch (err) {
@@ -68,6 +71,11 @@ export default function PostListing() {
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
         </label>
+
+        <div className={styles.field}>
+          <span className={styles.label}>Photos</span>
+          <PhotoPicker token={token} photos={photos} onChange={setPhotos} />
+        </div>
 
         <div className={styles.row}>
           <label className={styles.field}>

@@ -7,7 +7,7 @@ const router = Router();
 
 router.post('/', requireAuth, async (req, res) => {
   try {
-    const { title, description, rent, suburb, roomType, community } = req.body;
+    const { title, description, rent, suburb, roomType, community, photos } = req.body;
 
     if (!title || !description || !suburb || !roomType || typeof rent !== 'number') {
       res.status(400).json({
@@ -15,6 +15,13 @@ router.post('/', requireAuth, async (req, res) => {
       });
       return;
     }
+
+    const validPhotos: { url: string; publicId: string }[] = Array.isArray(photos)
+      ? photos
+          .filter((photo) => typeof photo?.url === 'string' && typeof photo?.publicId === 'string')
+          .slice(0, 8)
+          .map((photo) => ({ url: photo.url, publicId: photo.publicId }))
+      : [];
 
     const listing = await prisma.listing.create({
       data: {
@@ -25,7 +32,9 @@ router.post('/', requireAuth, async (req, res) => {
         roomType,
         community: community ?? null,
         userId: req.userId!,
+        photos: { create: validPhotos },
       },
+      include: { photos: true },
     });
 
     res.status(201).json({ listing });
@@ -67,6 +76,7 @@ router.get('/', async (req, res) => {
       orderBy: { createdAt: 'desc' },
       include: {
         user: { select: { id: true, name: true } },
+        photos: { select: { id: true, url: true }, orderBy: { createdAt: 'asc' } },
       },
     });
 
@@ -83,6 +93,7 @@ router.get('/:id', async (req, res) => {
       where: { id: req.params.id },
       include: {
         user: { select: { id: true, name: true } },
+        photos: { select: { id: true, url: true }, orderBy: { createdAt: 'asc' } },
       },
     });
 

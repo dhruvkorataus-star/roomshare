@@ -1,0 +1,107 @@
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  name: string;
+};
+
+export type AuthResponse = {
+  token: string;
+  user: AuthUser;
+};
+
+export type Listing = {
+  id: string;
+  title: string;
+  description: string;
+  rent: number;
+  suburb: string;
+  roomType: string;
+  community: string | null;
+  createdAt: string;
+  user: { id: string; name: string };
+};
+
+export type ListingFilters = {
+  suburb?: string;
+  community?: string;
+  maxRent?: string;
+};
+
+export async function fetchListings(filters: ListingFilters = {}): Promise<Listing[]> {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) query.set(key, value);
+  }
+
+  const res = await fetch(`${BASE_URL}/api/listings?${query.toString()}`);
+  if (!res.ok) {
+    throw new Error('Could not load listings');
+  }
+
+  const data = await res.json();
+  return data.listings as Listing[];
+}
+
+async function postJson<T>(path: string, body: unknown, fallbackError: string): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.error ?? fallbackError);
+  }
+
+  return data as T;
+}
+
+export function signup(input: { name: string; email: string; password: string }) {
+  return postJson<AuthResponse>('/api/auth/signup', input, 'Could not create your account.');
+}
+
+export function login(input: { email: string; password: string }) {
+  return postJson<AuthResponse>('/api/auth/login', input, 'Could not log you in.');
+}
+
+export type NewListing = {
+  title: string;
+  description: string;
+  rent: number;
+  suburb: string;
+  roomType: string;
+  community?: string;
+};
+
+export async function createListing(token: string, input: NewListing): Promise<Listing> {
+  const res = await fetch(`${BASE_URL}/api/listings`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.error ?? 'Could not publish your listing.');
+  }
+
+  return data.listing as Listing;
+}
+
+export async function fetchListing(id: string): Promise<Listing> {
+  const res = await fetch(`${BASE_URL}/api/listings/${id}`);
+  if (!res.ok) {
+    throw new Error(
+      res.status === 404 ? 'That room listing no longer exists.' : 'Could not load this listing.',
+    );
+  }
+
+  const data = await res.json();
+  return data.listing as Listing;
+}

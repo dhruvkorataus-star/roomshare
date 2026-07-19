@@ -1,0 +1,91 @@
+.card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition:
+    box-shadow 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-raised);
+  border-color: var(--green-tint);
+  transform: translateY(-3px);
+}
+
+.photo {
+  height: 150px;
+  background: #f2f2f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--grey-soft);
+  border-bottom: 1px solid var(--border);
+}
+
+.body {
+  padding: 14px 15px 15px;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--grey);
+}
+
+.meta svg {
+  color: var(--grey-soft);
+}
+
+.dot {
+  color: var(--grey-soft);
+}
+
+.price {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.per {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--grey);
+}
+
+.foot {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-tint);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+.poster {
+  font-size: 12px;
+  color: var(--grey-soft);
+}

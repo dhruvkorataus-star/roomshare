@@ -1,0 +1,167 @@
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 28px 24px 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--grey);
+  transition: color 0.16s ease;
+}
+
+.back:hover {
+  color: var(--green);
+}
+
+.photo {
+  margin-top: 18px;
+  height: 320px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: #f2f2f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--grey-soft);
+  font-size: 13px;
+}
+
+.layout {
+  margin-top: 28px;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 40px;
+  align-items: start;
+}
+
+.title {
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.meta svg {
+  color: var(--grey-soft);
+}
+
+.dot {
+  color: var(--grey-soft);
+}
+
+.description {
+  margin-top: 20px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #3f3f3f;
+  white-space: pre-line;
+}
+
+.side {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 88px;
+}
+
+.price {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.per {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--grey);
+}
+
+.communityRow {
+  margin-top: 14px;
+  font-size: 13.5px;
+  color: var(--grey);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  background: var(--green-tint);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.poster {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.posterName {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.posted {
+  font-size: 12.5px;
+  color: var(--grey-soft);
+}
+
+.hint {
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--grey-soft);
+}
+
+.note,
+.error {
+  padding: 40px 0 12px;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.error {
+  color: #b42318;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .side {
+    position: static;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .photo {
+    height: 220px;
+  }
+}

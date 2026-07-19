@@ -8,9 +8,15 @@ import uploadsRoutes from './routes/uploads.js';
 const app = express();
 
 const PORT = process.env.PORT ?? 4000;
-const CLIENT_URL = process.env.CLIENT_URL ?? 'http://localhost:5173';
 
-app.use(cors({ origin: CLIENT_URL }));
+// CLIENT_URL may list several origins so that Vercel preview deployments keep
+// working alongside the production site.
+const allowedOrigins = (process.env.CLIENT_URL ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/api/health', (_req, res) => {

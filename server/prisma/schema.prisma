@@ -35,4 +35,15 @@ model Listing {
 
   userId      String
   user        User     @relation(fields: [userId], references: [id])
+  photos      Photo[]
+}
+
+model Photo {
+  id        String   @id @default(uuid())
+  url       String
+  publicId  String
+  createdAt DateTime @default(now())
+
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }

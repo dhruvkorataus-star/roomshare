@@ -191,6 +191,59 @@
   color: var(--grey-soft);
 }
 
+.ownerActions {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+
+.editBtn,
+.deleteBtn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.editBtn {
+  border: 1px solid var(--border);
+  color: var(--ink);
+}
+
+.editBtn:hover {
+  border-color: var(--green);
+  background: var(--green-tint);
+  color: var(--green);
+}
+
+.deleteBtn {
+  border: 1px solid #f0c8c4;
+  background: #fff;
+  color: #b42318;
+}
+
+.deleteBtn:hover:not(:disabled) {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+
+.deleteBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .note,
 .error {
   padding: 40px 0 12px;

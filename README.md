@@ -103,10 +103,13 @@ User  1 ---- * Listing  1 ---- * Photo
 | `GET` | `/api/listings` | — | Browse; filters: `suburb`, `community`, `roomType`, `minRent`, `maxRent` |
 | `GET` | `/api/listings/:id` | — | A single listing |
 | `POST` | `/api/listings` | Bearer | Create a listing |
+| `PUT` | `/api/listings/:id` | Bearer (owner) | Update your own listing |
+| `DELETE` | `/api/listings/:id` | Bearer (owner) | Delete your own listing and its images |
 | `POST` | `/api/uploads` | Bearer | Upload an image, returns its URL |
 
 Listing responses include the poster's id and name only — never their email or
-password hash.
+password hash. The owner-only routes return `403` if you are logged in but do not
+own the listing, as opposed to `401` when you are not logged in at all.
 
 ## Running it locally
 
@@ -148,10 +151,11 @@ Being honest about the edges, because they are the interesting part:
 - **No listing verification.** Anyone can post anything. Real trust and safety —
   verifying that a lister actually holds the lease, moderating fake posts — is
   the hard problem in this space and is well beyond the scope of this project.
-- **You cannot edit or delete your own listing yet.**
-- **Removing a photo detaches it but does not delete it from Cloudinary**, so
-  unused files accumulate. Fixing this means a delete endpoint that uses the
-  Cloudinary `publicId` already stored against each photo.
+- **Editing a listing cannot change its photos yet** — you can edit the text
+  fields, but swapping photos means deleting and reposting.
+- **Removing a photo while posting** detaches it but does not delete it from
+  Cloudinary, so a few unused files can accumulate. (Deleting a whole listing
+  *does* clean up its images.)
 - **The create-listing endpoint trusts the image URLs it is sent** rather than
   verifying they belong to this account's Cloudinary storage.
 - **No tests.** Endpoints were tested by hand with Postman.

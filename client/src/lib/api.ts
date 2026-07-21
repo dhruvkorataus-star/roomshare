@@ -88,6 +88,15 @@ export type NewListing = {
   photos: UploadedImage[];
 };
 
+export type ListingEdit = {
+  title: string;
+  description: string;
+  rent: number;
+  suburb: string;
+  roomType: string;
+  community?: string;
+};
+
 export async function uploadImage(token: string, file: File): Promise<UploadedImage> {
   const body = new FormData();
   body.append('image', file);
@@ -136,4 +145,38 @@ export async function fetchListing(id: string): Promise<Listing> {
 
   const data = await res.json();
   return data.listing as Listing;
+}
+
+export async function updateListing(
+  token: string,
+  id: string,
+  input: ListingEdit,
+): Promise<Listing> {
+  const res = await fetch(`${BASE_URL}/api/listings/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.error ?? 'Could not save your changes.');
+  }
+
+  return data.listing as Listing;
+}
+
+export async function deleteListing(token: string, id: string): Promise<void> {
+  const res = await fetch(`${BASE_URL}/api/listings/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.error ?? 'Could not delete this listing.');
+  }
 }

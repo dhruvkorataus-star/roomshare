@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ImageIcon, MapPin } from 'lucide-react';
-import { fetchListing, type Listing } from '../lib/api';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, ImageIcon, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { deleteListing, fetchListing, type Listing } from '../lib/api';
 import styles from './ListingDetail.module.css';
 
 function postedAgo(iso: string) {
@@ -13,10 +14,27 @@ function postedAgo(iso: string) {
 
 export default function ListingDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, token } = useAuth();
   const [listing, setListing] = useState<Listing | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDelete() {
+    if (!listing || !token) return;
+    if (!window.confirm('Delete this listing? This cannot be undone.')) return;
+
+    setDeleting(true);
+    try {
+      await deleteListing(token, listing.id);
+      navigate('/');
+    } catch (err) {
+      setError((err as Error).message);
+      setDeleting(false);
+    }
+  }
 
   useEffect(() => {
     if (!id) return;
@@ -113,7 +131,25 @@ export default function ListingDetail() {
             <span className={styles.posted}>Posted {postedAgo(listing.createdAt)}</span>
           </div>
 
-          <p className={styles.hint}>Direct messaging is not built yet.</p>
+          {user?.id === listing.user.id ? (
+            <div className={styles.ownerActions}>
+              <Link to={`/listings/${listing.id}/edit`} className={styles.editBtn}>
+                <Pencil size={14} strokeWidth={2.2} />
+                Edit
+              </Link>
+              <button
+                type="button"
+                className={styles.deleteBtn}
+                onClick={handleDelete}
+                disabled={deleting}
+              >
+                <Trash2 size={14} strokeWidth={2.2} />
+                {deleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          ) : (
+            <p className={styles.hint}>Direct messaging is not built yet.</p>
+          )}
         </aside>
       </div>
     </div>

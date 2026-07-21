@@ -35,3 +35,7 @@ export function uploadImage(buffer: Buffer): Promise<UploadedImage> {
     upload.end(buffer);
   });
 }
+
+export async function deleteImages(publicIds: string[]): Promise<void> {
+  await Promise.all(publicIds.map((publicId) => cloudinary.uploader.destroy(publicId)));
+}

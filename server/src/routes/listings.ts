@@ -1,9 +1,31 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import prisma from '../lib/prisma.js';
 import { Prisma } from '../generated/prisma/client.js';
+import { deleteImages } from '../lib/cloudinary.js';
 import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
+
+// Loads a listing and confirms the caller owns it. If not, it sends the right
+// error response (404 or 403) and returns null so the route stops there.
+async function loadOwnedListing(id: string, userId: string, res: Response) {
+  const listing = await prisma.listing.findUnique({
+    where: { id },
+    include: { photos: true },
+  });
+
+  if (!listing) {
+    res.status(404).json({ error: 'Listing not found' });
+    return null;
+  }
+
+  if (listing.userId !== userId) {
+    res.status(403).json({ error: 'You can only change your own listings' });
+    return null;
+  }
+
+  return listing;
+}
 
 router.post('/', requireAuth, async (req, res) => {
   try {
@@ -105,6 +127,60 @@ router.get('/:id', async (req, res) => {
     res.json({ listing });
   } catch (err) {
     console.error('get listing error:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+router.put('/:id', requireAuth, async (req: Request<{ id: string }>, res) => {
+  try {
+    const existing = await loadOwnedListing(req.params.id, req.userId!, res);
+    if (!existing) return;
+
+    const { title, description, rent, suburb, roomType, community } = req.body;
+
+    if (!title || !description || !suburb || !roomType || typeof rent !== 'number') {
+      res.status(400).json({
+        error: 'title, description, suburb, roomType and rent are required',
+      });
+      return;
+    }
+
+    const listing = await prisma.listing.update({
+      where: { id: existing.id },
+      data: { title, description, rent, suburb, roomType, community: community ?? null },
+      include: {
+        user: { select: { id: true, name: true } },
+        photos: { select: { id: true, url: true }, orderBy: { createdAt: 'asc' } },
+      },
+    });
+
+    res.json({ listing });
+  } catch (err) {
+    console.error('update listing error:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+router.delete('/:id', requireAuth, async (req: Request<{ id: string }>, res) => {
+  try {
+    const existing = await loadOwnedListing(req.params.id, req.userId!, res);
+    if (!existing) return;
+
+    await prisma.listing.delete({ where: { id: existing.id } });
+
+    // The listing row (and its photo rows, via cascade) are gone; now remove the
+    // actual image files. A failure here shouldn't fail the request — the
+    // listing is already deleted — so we only log it.
+    const publicIds = existing.photos.map((photo) => photo.publicId);
+    if (publicIds.length > 0) {
+      await deleteImages(publicIds).catch((err) =>
+        console.error('cloudinary cleanup failed:', err),
+      );
+    }
+
+    res.status(204).end();
+  } catch (err) {
+    console.error('delete listing error:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });

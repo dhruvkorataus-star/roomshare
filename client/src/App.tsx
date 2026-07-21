@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
 import Browse from './pages/Browse';
+import EditListing from './pages/EditListing';
 import ListingDetail from './pages/ListingDetail';
 import Login from './pages/Login';
 import PostListing from './pages/PostListing';
@@ -15,6 +16,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Browse />} />
             <Route path="/listings/:id" element={<ListingDetail />} />
+            <Route path="/listings/:id/edit" element={<EditListing />} />
             <Route path="/post" element={<PostListing />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />

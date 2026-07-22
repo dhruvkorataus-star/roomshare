@@ -1,7 +1,10 @@
 import 'dotenv/config';
+import { createServer } from 'node:http';
 import cors from 'cors';
 import express from 'express';
+import { initRealtime } from './lib/realtime.js';
 import authRoutes from './routes/auth.js';
+import conversationsRoutes from './routes/conversations.js';
 import listingsRoutes from './routes/listings.js';
 import uploadsRoutes from './routes/uploads.js';
 
@@ -26,7 +29,13 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/listings', listingsRoutes);
 app.use('/api/uploads', uploadsRoutes);
+app.use('/api/conversations', conversationsRoutes);
 
-app.listen(PORT, () => {
+// Socket.io needs the underlying HTTP server so it can handle the websocket
+// upgrade, so we create it explicitly instead of using app.listen().
+const httpServer = createServer(app);
+initRealtime(httpServer, allowedOrigins);
+
+httpServer.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });

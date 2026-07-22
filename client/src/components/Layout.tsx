@@ -32,6 +32,11 @@ export default function Layout() {
             <NavLink to="/post" className={navClass}>
               Post a listing
             </NavLink>
+            {user && (
+              <NavLink to="/messages" className={navClass}>
+                Messages
+              </NavLink>
+            )}
           </nav>
 
           <div className={styles.actions}>

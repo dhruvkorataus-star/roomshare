@@ -1,4 +1,4 @@
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
 
 export type AuthUser = {
   id: string;
@@ -145,6 +145,93 @@ export async function fetchListing(id: string): Promise<Listing> {
 
   const data = await res.json();
   return data.listing as Listing;
+}
+
+export type ChatMessage = {
+  id: string;
+  body: string;
+  createdAt: string;
+  senderId: string;
+};
+
+export type ConversationSummary = {
+  id: string;
+  listing: { id: string; title: string; photoUrl: string | null };
+  otherUser: { id: string; name: string };
+  lastMessage: { body: string; createdAt: string; senderId: string } | null;
+  updatedAt: string;
+};
+
+export type ConversationDetail = {
+  id: string;
+  listing: { id: string; title: string };
+  otherUser: { id: string; name: string };
+  messages: ChatMessage[];
+};
+
+async function authRequest<T>(
+  token: string,
+  path: string,
+  fallbackError: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...init,
+    headers: {
+      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      Authorization: `Bearer ${token}`,
+      ...init.headers,
+    },
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(data?.error ?? fallbackError);
+  }
+
+  return data as T;
+}
+
+export async function startConversation(token: string, listingId: string): Promise<string> {
+  const data = await authRequest<{ conversation: { id: string } }>(
+    token,
+    '/api/conversations',
+    'Could not start that conversation.',
+    { method: 'POST', body: JSON.stringify({ listingId }) },
+  );
+  return data.conversation.id;
+}
+
+export async function fetchConversations(token: string): Promise<ConversationSummary[]> {
+  const data = await authRequest<{ conversations: ConversationSummary[] }>(
+    token,
+    '/api/conversations',
+    'Could not load your messages.',
+  );
+  return data.conversations;
+}
+
+export async function fetchConversation(token: string, id: string): Promise<ConversationDetail> {
+  const data = await authRequest<{ conversation: ConversationDetail }>(
+    token,
+    `/api/conversations/${id}`,
+    'Could not load this conversation.',
+  );
+  return data.conversation;
+}
+
+export async function sendMessage(
+  token: string,
+  conversationId: string,
+  body: string,
+): Promise<ChatMessage> {
+  const data = await authRequest<{ message: ChatMessage }>(
+    token,
+    `/api/conversations/${conversationId}/messages`,
+    'Could not send your message.',
+    { method: 'POST', body: JSON.stringify({ body }) },
+  );
+  return data.message;
 }
 
 export async function updateListing(

@@ -191,6 +191,42 @@
   color: var(--grey-soft);
 }
 
+.messageBtn {
+  margin-top: 18px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--green);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 600;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.messageBtn:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(26, 77, 59, 0.32);
+}
+
+.messageBtn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.messageBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .ownerActions {
   margin-top: 18px;
   padding-top: 16px;

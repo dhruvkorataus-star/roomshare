@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ImageIcon, MapPin, Pencil, Trash2 } from 'lucide-react';
+import { ArrowLeft, ImageIcon, MapPin, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { deleteListing, fetchListing, type Listing } from '../lib/api';
+import { deleteListing, fetchListing, startConversation, type Listing } from '../lib/api';
 import styles from './ListingDetail.module.css';
 
 function postedAgo(iso: string) {
@@ -21,6 +21,24 @@ export default function ListingDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [messaging, setMessaging] = useState(false);
+
+  async function handleMessage() {
+    if (!listing) return;
+    if (!token) {
+      navigate('/login');
+      return;
+    }
+
+    setMessaging(true);
+    try {
+      const conversationId = await startConversation(token, listing.id);
+      navigate(`/messages/${conversationId}`);
+    } catch (err) {
+      setError((err as Error).message);
+      setMessaging(false);
+    }
+  }
 
   async function handleDelete() {
     if (!listing || !token) return;
@@ -148,7 +166,15 @@ export default function ListingDetail() {
               </button>
             </div>
           ) : (
-            <p className={styles.hint}>Direct messaging is not built yet.</p>
+            <button
+              type="button"
+              className={styles.messageBtn}
+              onClick={handleMessage}
+              disabled={messaging}
+            >
+              <MessageSquare size={15} strokeWidth={2.2} />
+              {messaging ? 'Opening…' : 'Message host'}
+            </button>
           )}
         </aside>
       </div>

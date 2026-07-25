@@ -1,0 +1,164 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 24px 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--grey);
+  transition: color 0.16s ease;
+}
+
+.back:hover {
+  color: var(--green);
+}
+
+.header {
+  margin-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.who {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.about {
+  font-size: 13px;
+  color: var(--grey);
+}
+
+.about:hover {
+  color: var(--green);
+  text-decoration: underline;
+}
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 0;
+  min-height: 340px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.empty {
+  margin: auto;
+  font-size: 13.5px;
+  color: var(--grey-soft);
+}
+
+.mine,
+.theirs {
+  max-width: 76%;
+  padding: 9px 13px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mine {
+  align-self: flex-end;
+  background: var(--green);
+  color: #fff;
+  border-bottom-right-radius: 3px;
+}
+
+.theirs {
+  align-self: flex-start;
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-bottom-left-radius: 3px;
+}
+
+.body {
+  font-size: 14.5px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.time {
+  align-self: flex-end;
+  font-size: 10.5px;
+  opacity: 0.7;
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 10px;
+  padding: 14px 0 20px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.input {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  outline: none;
+  color: var(--ink);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px var(--green-tint);
+}
+
+.send {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 20px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--green);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.16s ease,
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--green-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(26, 77, 59, 0.32);
+}
+
+.send:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.note,
+.error {
+  padding: 12px 0;
+  font-size: 14px;
+  color: var(--grey);
+}
+
+.error {
+  color: #b42318;
+}

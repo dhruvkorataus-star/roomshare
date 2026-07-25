@@ -38,6 +38,8 @@ actually travelling to inspect.
 - **Browse rooms** with photos, weekly rent, suburb and room type
 - **Filter** by suburb, budget and community
 - **Post a room** with up to six photos, if you are signed in
+- **Edit or delete** your own listings
+- **Message the person who posted a room**, with messages arriving live
 - **Accounts** with email and password, sessions handled with JWTs
 
 ### On the community filter
@@ -63,6 +65,7 @@ offered here.
 | **Prisma** | Type-safe queries and versioned migrations tracked in git |
 | **Cloudinary** | Image hosting and CDN delivery. Hosting platforms have ephemeral filesystems, so uploads cannot be stored on the server itself |
 | **bcryptjs / jsonwebtoken** | Password hashing and stateless sessions. Chose `bcryptjs` over `bcrypt` because it needs no native compilation, which avoids build problems on Windows and on the deploy host |
+| **Socket.io** | Live message delivery. Messages are still sent and saved over REST — the socket only pushes the new message to the other person, so if the connection drops, messaging degrades to "visible on refresh" rather than breaking |
 
 ## How it fits together
 
@@ -86,12 +89,25 @@ has to run as a live process.
 
 ```
 User  1 ---- * Listing  1 ---- * Photo
+                 |
+                 1
+                 |
+                 *
+           Conversation  1 ---- * Message
+           (seeker + owner)
 ```
 
 - A **User** owns many **Listings**. Deleting a user is blocked while they still
   have listings, so posts are never silently orphaned.
 - A **Listing** owns many **Photos**, which are removed with it (`onDelete: Cascade`),
   because a photo has no meaning without its listing.
+- A **Conversation** is a thread between exactly two people — the seeker and the
+  listing's owner — about one listing. A unique constraint on
+  `(listingId, seekerId)` means messaging the same room twice continues the
+  existing thread rather than creating a duplicate.
+- Deleting a listing also removes its conversations and their messages. That is a
+  deliberate simplification: keeping threads about a room that no longer exists
+  would need somewhere sensible to show them.
 
 ## API
 
@@ -106,6 +122,10 @@ User  1 ---- * Listing  1 ---- * Photo
 | `PUT` | `/api/listings/:id` | Bearer (owner) | Update your own listing |
 | `DELETE` | `/api/listings/:id` | Bearer (owner) | Delete your own listing and its images |
 | `POST` | `/api/uploads` | Bearer | Upload an image, returns its URL |
+| `POST` | `/api/conversations` | Bearer | Start (or reopen) the thread about a listing |
+| `GET` | `/api/conversations` | Bearer | Your inbox |
+| `GET` | `/api/conversations/:id` | Bearer (participant) | One thread and its messages |
+| `POST` | `/api/conversations/:id/messages` | Bearer (participant) | Send a message |
 
 Listing responses include the poster's id and name only — never their email or
 password hash. The owner-only routes return `403` if you are logged in but do not
@@ -146,8 +166,9 @@ Environment variables are documented in the `.env.example` file in each folder.
 
 Being honest about the edges, because they are the interesting part:
 
-- **No messaging.** You can see who posted a room but not contact them in the
-  app. This is the biggest gap and the next thing I would build.
+- **Messaging has no unread badges, typing indicators or push notifications.**
+  Live delivery works while you have the thread open; there is no notification
+  if you are on another page.
 - **No listing verification.** Anyone can post anything. Real trust and safety —
   verifying that a lister actually holds the lease, moderating fake posts — is
   the hard problem in this space and is well beyond the scope of this project.

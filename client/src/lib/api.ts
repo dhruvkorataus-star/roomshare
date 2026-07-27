@@ -135,6 +135,15 @@ export async function createListing(token: string, input: NewListing): Promise<L
   return data.listing as Listing;
 }
 
+export async function fetchMyListings(token: string): Promise<Listing[]> {
+  const data = await authRequest<{ listings: Listing[] }>(
+    token,
+    '/api/listings/mine',
+    'Could not load your listings.',
+  );
+  return data.listings;
+}
+
 export async function fetchListing(id: string): Promise<Listing> {
   const res = await fetch(`${BASE_URL}/api/listings/${id}`);
   if (!res.ok) {
@@ -159,6 +168,7 @@ export type ConversationSummary = {
   listing: { id: string; title: string; photoUrl: string | null };
   otherUser: { id: string; name: string };
   lastMessage: { body: string; createdAt: string; senderId: string } | null;
+  unread: boolean;
   updatedAt: string;
 };
 
@@ -218,6 +228,12 @@ export async function fetchConversation(token: string, id: string): Promise<Conv
     'Could not load this conversation.',
   );
   return data.conversation;
+}
+
+export async function markConversationRead(token: string, id: string): Promise<void> {
+  await authRequest<unknown>(token, `/api/conversations/${id}/read`, 'Could not update read status.', {
+    method: 'POST',
+  });
 }
 
 export async function sendMessage(

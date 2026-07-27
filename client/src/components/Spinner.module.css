@@ -1,0 +1,30 @@
+.wrap {
+  display: flex;
+  justify-content: center;
+  padding: 44px 0;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--green-tint);
+  border-top-color: var(--green);
+  /* Higher specificity than the global reduced-motion reset, so the loading
+     indicator keeps turning — it's essential feedback, not decoration. */
+  animation: spin 0.7s linear infinite !important;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}

@@ -109,6 +109,26 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Must be registered before GET '/:id', otherwise "mine" would be matched as an
+// id and this route would never run.
+router.get('/mine', requireAuth, async (req, res) => {
+  try {
+    const listings = await prisma.listing.findMany({
+      where: { userId: req.userId! },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        user: { select: { id: true, name: true } },
+        photos: { select: { id: true, url: true }, orderBy: { createdAt: 'asc' } },
+      },
+    });
+
+    res.json({ listings });
+  } catch (err) {
+    console.error('my listings error:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const listing = await prisma.listing.findUnique({

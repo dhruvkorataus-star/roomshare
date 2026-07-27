@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Spinner from '../components/Spinner';
 import { fetchListing, updateListing } from '../lib/api';
 import styles from './PostListing.module.css';
 
@@ -53,7 +54,7 @@ export default function EditListing() {
   if (loading) {
     return (
       <div className={styles.page}>
-        <p className={styles.sub}>Loading…</p>
+        <Spinner />
       </div>
     );
   }

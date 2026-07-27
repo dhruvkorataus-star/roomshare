@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Camera, MessageSquare, Search, Users } from 'lucide-react';
 import ListingCard from '../components/ListingCard';
+import Spinner from '../components/Spinner';
 import { fetchListings, type Listing, type ListingFilters } from '../lib/api';
 import styles from './Browse.module.css';
 
-const POPULAR_SUBURBS = ['Parramatta', 'Harris Park', 'Blacktown'];
+const POPULAR_SUBURBS = ['Cranbourne', 'Tarneit', 'Footscray'];
 const EMPTY: ListingFilters = { suburb: '', community: '', maxRent: '' };
 
 export default function Browse() {
@@ -110,11 +111,56 @@ export default function Browse() {
         </div>
       </section>
 
+      <section className={styles.intro}>
+        <div className={styles.introInner}>
+          <p className={styles.introLede}>
+            Renting a whole place is out of reach when you have just arrived and only need a
+            single room. RoomShare is where people already living here list a spare room — with
+            real photos and real details — and where newcomers can find one and settle in.
+          </p>
+
+          <div className={styles.steps}>
+            <div className={styles.step}>
+              <span className={styles.stepIcon}>
+                <Camera size={18} strokeWidth={2} />
+              </span>
+              <h3 className={styles.stepTitle}>See it before you go</h3>
+              <p className={styles.stepText}>
+                Photos, weekly rent, suburb and room type on every listing — so you know what you
+                are travelling to inspect.
+              </p>
+            </div>
+
+            <div className={styles.step}>
+              <span className={styles.stepIcon}>
+                <Users size={18} strokeWidth={2} />
+              </span>
+              <h3 className={styles.stepTitle}>Filter for your fit</h3>
+              <p className={styles.stepText}>
+                Narrow by suburb, budget and community, so you can share a home with people you
+                will actually get along with.
+              </p>
+            </div>
+
+            <div className={styles.step}>
+              <span className={styles.stepIcon}>
+                <MessageSquare size={18} strokeWidth={2} />
+              </span>
+              <h3 className={styles.stepTitle}>Message the host</h3>
+              <p className={styles.stepText}>
+                Ask your questions directly through the app — no swapping numbers before you are
+                ready.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className={styles.results}>
         <div className={styles.resultsHead}>
           <h2 className={styles.resultsTitle}>
             {loading
-              ? 'Loading rooms…'
+              ? 'Available rooms'
               : `${listings.length} ${listings.length === 1 ? 'room' : 'rooms'} available`}
           </h2>
           {hasFilters && (
@@ -124,17 +170,20 @@ export default function Browse() {
           )}
         </div>
 
+        {loading && <Spinner label="Loading rooms" />}
         {error && <p className={styles.error}>{error}</p>}
 
         {!loading && !error && listings.length === 0 && (
           <p className={styles.empty}>No rooms match those filters. Try widening your search.</p>
         )}
 
-        <div className={styles.grid}>
-          {listings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} />
-          ))}
-        </div>
+        {!loading && (
+          <div className={styles.grid}>
+            {listings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+            ))}
+          </div>
+        )}
       </section>
     </>
   );

@@ -67,6 +67,9 @@ model Conversation {
   ownerId   String
   owner     User     @relation("OwnerConversations", fields: [ownerId], references: [id])
 
+  seekerLastReadAt DateTime?
+  ownerLastReadAt  DateTime?
+
   messages  Message[]
 
   @@unique([listingId, seekerId])

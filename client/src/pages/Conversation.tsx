@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, SendHorizontal } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { connectSocket } from '../lib/socket';
+import { useMessages } from '../context/MessagesContext';
+import Spinner from '../components/Spinner';
 import {
   fetchConversation,
   sendMessage,
@@ -18,6 +19,7 @@ function timeOf(iso: string) {
 export default function Conversation() {
   const { id } = useParams();
   const { user, token } = useAuth();
+  const { socket, markRead, setActiveConversation } = useMessages();
   const [conversation, setConversation] = useState<ConversationDetail | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -38,22 +40,31 @@ export default function Conversation() {
       .finally(() => setLoading(false));
   }, [token, id]);
 
+  // Tell the app which thread is open, so its incoming messages are treated as
+  // read rather than raising the unread badge, and clear this thread's badge.
   useEffect(() => {
-    if (!token || !id) return;
+    if (!id) return;
+    setActiveConversation(id);
+    markRead(id);
+    return () => setActiveConversation(null);
+  }, [id, setActiveConversation, markRead]);
 
-    const socket = connectSocket(token);
-    socket.on('message:new', (payload: { conversationId: string; message: ChatMessage }) => {
+  useEffect(() => {
+    if (!socket || !id) return;
+
+    const handler = (payload: { conversationId: string; message: ChatMessage }) => {
       if (payload.conversationId !== id) return;
       // Guard against showing the same message twice if it also arrives in a refetch.
       setMessages((prev) =>
         prev.some((m) => m.id === payload.message.id) ? prev : [...prev, payload.message],
       );
-    });
-
-    return () => {
-      socket.close();
     };
-  }, [token, id]);
+
+    socket.on('message:new', handler);
+    return () => {
+      socket.off('message:new', handler);
+    };
+  }, [socket, id]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -82,7 +93,7 @@ export default function Conversation() {
   if (loading) {
     return (
       <div className={styles.page}>
-        <p className={styles.note}>Loading conversation…</p>
+        <Spinner label="Loading conversation" />
       </div>
     );
   }

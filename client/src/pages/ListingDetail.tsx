@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ImageIcon, MapPin, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import Spinner from '../components/Spinner';
 import { deleteListing, fetchListing, startConversation, type Listing } from '../lib/api';
 import styles from './ListingDetail.module.css';
 
@@ -68,7 +69,7 @@ export default function ListingDetail() {
   if (loading) {
     return (
       <div className={styles.page}>
-        <p className={styles.note}>Loading room…</p>
+        <Spinner label="Loading room" />
       </div>
     );
   }

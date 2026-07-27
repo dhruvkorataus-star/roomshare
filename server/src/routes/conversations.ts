@@ -87,17 +87,32 @@ router.get('/', requireAuth, async (req, res) => {
     });
 
     res.json({
-      conversations: conversations.map((conversation) => ({
-        id: conversation.id,
-        listing: {
-          id: conversation.listing.id,
-          title: conversation.listing.title,
-          photoUrl: conversation.listing.photos[0]?.url ?? null,
-        },
-        otherUser: conversation.seekerId === userId ? conversation.owner : conversation.seeker,
-        lastMessage: conversation.messages[0] ?? null,
-        updatedAt: conversation.updatedAt,
-      })),
+      conversations: conversations.map((conversation) => {
+        const lastMessage = conversation.messages[0] ?? null;
+        const myLastReadAt =
+          conversation.seekerId === userId
+            ? conversation.seekerLastReadAt
+            : conversation.ownerLastReadAt;
+        // Unread means the newest message is from the other person and arrived
+        // after the last time I opened this thread.
+        const unread =
+          !!lastMessage &&
+          lastMessage.senderId !== userId &&
+          (!myLastReadAt || lastMessage.createdAt > myLastReadAt);
+
+        return {
+          id: conversation.id,
+          listing: {
+            id: conversation.listing.id,
+            title: conversation.listing.title,
+            photoUrl: conversation.listing.photos[0]?.url ?? null,
+          },
+          otherUser: conversation.seekerId === userId ? conversation.owner : conversation.seeker,
+          lastMessage,
+          unread,
+          updatedAt: conversation.updatedAt,
+        };
+      }),
     });
   } catch (err) {
     console.error('list conversations error:', err);
@@ -139,6 +154,27 @@ router.get('/:id', requireAuth, async (req: Request<{ id: string }>, res) => {
     });
   } catch (err) {
     console.error('get conversation error:', err);
+    res.status(500).json({ error: 'Something went wrong' });
+  }
+});
+
+router.post('/:id/read', requireAuth, async (req: Request<{ id: string }>, res) => {
+  try {
+    const userId = req.userId!;
+    const conversation = await loadConversation(req.params.id, userId, res);
+    if (!conversation) return;
+
+    await prisma.conversation.update({
+      where: { id: conversation.id },
+      data:
+        conversation.seekerId === userId
+          ? { seekerLastReadAt: new Date() }
+          : { ownerLastReadAt: new Date() },
+    });
+
+    res.status(204).end();
+  } catch (err) {
+    console.error('mark read error:', err);
     res.status(500).json({ error: 'Something went wrong' });
   }
 });

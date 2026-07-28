@@ -1,5 +1,7 @@
 # RoomShare
 
+[![CI](https://github.com/dhruvkorataus-star/roomshare/actions/workflows/ci.yml/badge.svg)](https://github.com/dhruvkorataus-star/roomshare/actions/workflows/ci.yml)
+
 A room-sharing platform for people looking to rent a single room rather than a
 whole property — with the photos and details you actually need before you travel
 across a city to inspect a place.
@@ -162,13 +164,28 @@ npm run dev              # http://localhost:5173
 
 Environment variables are documented in the `.env.example` file in each folder.
 
+## Tests
+
+The API has an integration test suite (Vitest + Supertest) that exercises the
+real routes against a PostgreSQL database — covering signup and login, the
+ownership rules on editing and deleting listings, conversation privacy, and the
+unread-message logic.
+
+```bash
+cd server
+npm test
+```
+
+Every push and pull request runs these tests, plus a type-check and the client
+build, in **GitHub Actions** (`.github/workflows/ci.yml`) against a throwaway
+Postgres container.
+
 ## What is not built
 
 Being honest about the edges, because they are the interesting part:
 
-- **Messaging has no unread badges, typing indicators or push notifications.**
-  Live delivery works while you have the thread open; there is no notification
-  if you are on another page.
+- **Messaging has no typing indicators or push notifications.** There is a live
+  unread badge, but nothing is pushed to your device when the app is closed.
 - **No listing verification.** Anyone can post anything. Real trust and safety —
   verifying that a lister actually holds the lease, moderating fake posts — is
   the hard problem in this space and is well beyond the scope of this project.
@@ -179,7 +196,8 @@ Being honest about the edges, because they are the interesting part:
   *does* clean up its images.)
 - **The create-listing endpoint trusts the image URLs it is sent** rather than
   verifying they belong to this account's Cloudinary storage.
-- **No tests.** Endpoints were tested by hand with Postman.
+- **Tests cover the backend, not the frontend.** There are integration tests for
+  the API but no component or end-to-end tests for the React app yet.
 - The demo database is shared with local development, so the listings on the live
   site are sample data rather than real rooms.
 

@@ -1,4 +1,8 @@
 :root {
+  /* This is a light-only design; opt out of browsers auto-darkening it on
+     devices that have dark mode enabled. */
+  color-scheme: light;
+
   --green: #1a4d3b;
   --green-dark: #143c2e;
   --green-tint: #eaf1ec;

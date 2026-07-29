@@ -131,7 +131,7 @@ export default function Layout() {
 
         <div className={styles.footerBar}>
           <span>© {new Date().getFullYear()} RoomShare</span>
-          <span>A portfolio project by Dhruv Korat</span>
+          <span>A portfolio project by Dharmesh Korat</span>
         </div>
       </footer>
     </div>

@@ -175,10 +175,7 @@
   border-top: 2px solid var(--green);
 }
 
-.stepNum {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+.stepIcon {
   color: var(--green);
 }
 

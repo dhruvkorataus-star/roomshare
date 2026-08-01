@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Camera, MessageCircle, Search, SlidersHorizontal } from 'lucide-react';
 import ListingCard from '../components/ListingCard';
 import Spinner from '../components/Spinner';
 import { fetchListings, type Listing, type ListingFilters } from '../lib/api';
@@ -122,7 +122,7 @@ export default function Browse() {
 
           <div className={styles.steps}>
             <div className={styles.step}>
-              <span className={styles.stepNum}>01</span>
+              <Camera className={styles.stepIcon} size={22} strokeWidth={1.7} />
               <h3 className={styles.stepTitle}>See the room first</h3>
               <p className={styles.stepText}>
                 Every listing has photos, the weekly rent, the suburb and the room type. You know
@@ -131,7 +131,7 @@ export default function Browse() {
             </div>
 
             <div className={styles.step}>
-              <span className={styles.stepNum}>02</span>
+              <SlidersHorizontal className={styles.stepIcon} size={22} strokeWidth={1.7} />
               <h3 className={styles.stepTitle}>Filter to what suits you</h3>
               <p className={styles.stepText}>
                 Search by suburb, budget or community, so you only see rooms that fit how and where
@@ -140,7 +140,7 @@ export default function Browse() {
             </div>
 
             <div className={styles.step}>
-              <span className={styles.stepNum}>03</span>
+              <MessageCircle className={styles.stepIcon} size={22} strokeWidth={1.7} />
               <h3 className={styles.stepTitle}>Message the person</h3>
               <p className={styles.stepText}>
                 Ask about a room inside the app. No swapping phone numbers before you are ready.

@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMessages } from '../context/MessagesContext';
-import Logo from './Logo';
 import styles from './Layout.module.css';
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -69,8 +68,7 @@ export default function Layout() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link to="/" className={styles.logo} onClick={closeMenu}>
-            <Logo size={22} />
-            <span>RoomShare</span>
+            room<span className={styles.logoAccent}>share</span>
           </Link>
 
           <nav className={styles.nav}>{navLinks}</nav>
@@ -103,10 +101,7 @@ export default function Layout() {
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
-            <span className={styles.footerLogo}>
-              <Logo size={20} />
-              RoomShare
-            </span>
+            <span className={styles.footerLogo}>roomshare</span>
             <p className={styles.footerTagline}>
               Find a room and a community when you are new to a city.
             </p>

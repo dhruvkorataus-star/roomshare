@@ -12,11 +12,6 @@ across a city to inspect a place.
 > inactivity. The first request after a quiet period can take 30–60 seconds to
 > wake it up. After that it is fast.
 
-<!-- Screenshot goes here once captured:
-![Browsing rooms on RoomShare](docs/screenshots/browse.png)
--->
-
-
 ## The problem I was trying to solve
 
 I moved to Australia as an international student with no family or friends here.
@@ -55,6 +50,31 @@ live with, and that distinction matters: Australian anti-discrimination law
 treats sharing your own home differently from letting out a whole property. The
 same filter would not be appropriate on whole-property rentals, and it is not
 offered here.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/browse.png" alt="Browsing and filtering rooms" /><br />
+      <sub><b>Browse</b> — search and filter rooms</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/listing.png" alt="A room listing with its photo gallery" /><br />
+      <sub><b>Listing</b> — photos, details and message the host</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/post.png" alt="Posting a room" /><br />
+      <sub><b>Post a room</b> — with photo uploads</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/conversation.png" alt="Messaging a host" /><br />
+      <sub><b>Messaging</b> — talk to the person directly</sub>
+    </td>
+  </tr>
+</table>
 
 ## Tech stack, and why
 

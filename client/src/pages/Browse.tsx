@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Camera, MessageSquare, Search, Users } from 'lucide-react';
+import { Search } from 'lucide-react';
 import ListingCard from '../components/ListingCard';
 import Spinner from '../components/Spinner';
 import { fetchListings, type Listing, type ListingFilters } from '../lib/api';
@@ -47,13 +47,13 @@ export default function Browse() {
       <section className={styles.hero}>
         <div className={styles.heroInner}>
           <h1 className={styles.heading}>
-            Find a room.
+            Find a room
             <br />
-            Feel at <span className={styles.accent}>home.</span>
+            to <span className={styles.accent}>share.</span>
           </h1>
           <p className={styles.sub}>
-            Rooms shared by people already living here — with the details you actually need
-            before you travel across the city to inspect.
+            People already living here list their spare rooms, with photos and the details that
+            help you decide before you travel out to inspect.
           </p>
 
           <form className={styles.search} onSubmit={handleSubmit}>
@@ -114,42 +114,36 @@ export default function Browse() {
       <section className={styles.intro}>
         <div className={styles.introInner}>
           <p className={styles.introLede}>
-            Renting a whole place is out of reach when you have just arrived and only need a
-            single room. RoomShare is where people already living here list a spare room — with
-            real photos and real details — and where newcomers can find one and settle in.
+            When you first move to a new city, renting a whole place is not realistic and you
+            usually only need one room. Those rooms are out there, but they are hard to find and
+            come with almost no information. RoomShare is a simple place to post a spare room, or
+            find one, with enough detail to decide.
           </p>
 
           <div className={styles.steps}>
             <div className={styles.step}>
-              <span className={styles.stepIcon}>
-                <Camera size={18} strokeWidth={2} />
-              </span>
-              <h3 className={styles.stepTitle}>See it before you go</h3>
+              <span className={styles.stepNum}>01</span>
+              <h3 className={styles.stepTitle}>See the room first</h3>
               <p className={styles.stepText}>
-                Photos, weekly rent, suburb and room type on every listing — so you know what you
-                are travelling to inspect.
+                Every listing has photos, the weekly rent, the suburb and the room type. You know
+                what you are looking at before you go.
               </p>
             </div>
 
             <div className={styles.step}>
-              <span className={styles.stepIcon}>
-                <Users size={18} strokeWidth={2} />
-              </span>
-              <h3 className={styles.stepTitle}>Filter for your fit</h3>
+              <span className={styles.stepNum}>02</span>
+              <h3 className={styles.stepTitle}>Filter to what suits you</h3>
               <p className={styles.stepText}>
-                Narrow by suburb, budget and community, so you can share a home with people you
-                will actually get along with.
+                Search by suburb, budget or community, so you only see rooms that fit how and where
+                you want to live.
               </p>
             </div>
 
             <div className={styles.step}>
-              <span className={styles.stepIcon}>
-                <MessageSquare size={18} strokeWidth={2} />
-              </span>
-              <h3 className={styles.stepTitle}>Message the host</h3>
+              <span className={styles.stepNum}>03</span>
+              <h3 className={styles.stepTitle}>Message the person</h3>
               <p className={styles.stepText}>
-                Ask your questions directly through the app — no swapping numbers before you are
-                ready.
+                Ask about a room inside the app. No swapping phone numbers before you are ready.
               </p>
             </div>
           </div>

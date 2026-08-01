@@ -171,21 +171,19 @@
 
 .step {
   min-width: 0;
+  padding-top: 14px;
+  border-top: 2px solid var(--green);
 }
 
-.stepIcon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--green-tint);
+.stepNum {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   color: var(--green);
 }
 
 .stepTitle {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 15px;
   font-weight: 700;
 }

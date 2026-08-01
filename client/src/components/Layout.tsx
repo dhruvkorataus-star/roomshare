@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { House, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useMessages } from '../context/MessagesContext';
+import Logo from './Logo';
 import styles from './Layout.module.css';
 
 function navClass({ isActive }: { isActive: boolean }) {
@@ -68,7 +69,7 @@ export default function Layout() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link to="/" className={styles.logo} onClick={closeMenu}>
-            <House size={20} strokeWidth={2.2} />
+            <Logo size={22} />
             <span>RoomShare</span>
           </Link>
 
@@ -103,7 +104,7 @@ export default function Layout() {
         <div className={styles.footerInner}>
           <div className={styles.footerBrand}>
             <span className={styles.footerLogo}>
-              <House size={18} strokeWidth={2.2} />
+              <Logo size={20} />
               RoomShare
             </span>
             <p className={styles.footerTagline}>
